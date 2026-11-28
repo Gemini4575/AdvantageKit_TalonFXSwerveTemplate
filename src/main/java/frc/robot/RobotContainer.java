@@ -30,6 +30,9 @@ import frc.robot.subsystems.topdeck.intake.IntakeIOSim;
 import frc.robot.subsystems.topdeck.intake.IntakeIOSpark;
 import frc.robot.subsystems.topdeck.intake.IntakeIOTanlonFX;
 import frc.robot.subsystems.topdeck.intake.intakeIO;
+import frc.robot.subsystems.topdeck.mailbox.Mailbox;
+import frc.robot.subsystems.topdeck.mailbox.MailboxIO;
+import frc.robot.subsystems.topdeck.mailbox.MailboxIOSpark;
 import frc.robot.util.AutoPreview;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
@@ -40,6 +43,7 @@ public class RobotContainer {
   private final Drive drive;
   private final Intake intake;
   private final Elevator elevator;
+  private final Mailbox mailbox;
   private final Joystick driver = new Joystick(0);
   private final Joystick operator = new Joystick(1);
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -58,6 +62,7 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         intake = new Intake(new IntakeIOSpark(), new IntakeIOTanlonFX());
         elevator = new Elevator();
+        mailbox = new Mailbox(new MailboxIOSpark());
         break;
 
       case SIM:
@@ -70,6 +75,7 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.BackRight));
         intake = new Intake(new IntakeIOSim(), new IntakeIOSim());
         elevator = new Elevator();
+        mailbox = new Mailbox(new MailboxIO() {});
         break;
 
       default:
@@ -82,6 +88,7 @@ public class RobotContainer {
                 new ModuleIO() {});
         intake = new Intake(new intakeIO() {}, new intakeIO() {});
         elevator = new Elevator();
+        mailbox = new Mailbox(new MailboxIO() {});
         break;
     }
 
@@ -126,7 +133,12 @@ public class RobotContainer {
 
     new JoystickButton(operator, 13).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Top));
 
-    new JoystickButton(operator, 19).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Middle));
+    /* Mailbox buttons: rollers run while held; button 3 toggles the position motor target. */
+    new JoystickButton(operator, 1)
+        .whileTrue(Commands.runEnd(() -> mailbox.setRollerOne(1.0), mailbox::stopRollerOne));
+    new JoystickButton(operator, 2)
+        .whileTrue(Commands.runEnd(() -> mailbox.setRollerTwo(1.0), mailbox::stopRollerTwo));
+    new JoystickButton(operator, 3).onTrue(mailbox.togglePosition());
   }
 
   /**
