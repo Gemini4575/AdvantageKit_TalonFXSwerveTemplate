@@ -92,7 +92,7 @@ public final class Constants {
     public static final int INTAKE_ROTATOR_CAN_ID = 5;
     public static final double INTAKE_SPEED = 0.50;
     public static final double Intake_Hold_KP = 0.08;
-    public static final double Intake_Down_SetPoint = 30.0;
+    public static final double Intake_Down_SetPoint = 29.0;
     public static final double Intake_Up_SetPoint = 5;
   }
 
@@ -104,7 +104,7 @@ public final class Constants {
     public static final double POSITION_KP = 0.1;
     // These are encoder rotations; adjust to match the mailbox mechanism's two physical positions.
     public static final double POSITION_ONE_ROTATIONS = 0.0;
-    public static final double POSITION_TWO_ROTATIONS = 1.0;
+    public static final double POSITION_TWO_ROTATIONS = 9/4;
   }
 
   public static final class ShooterConstants {

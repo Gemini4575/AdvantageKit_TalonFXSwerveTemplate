@@ -18,11 +18,15 @@ public class MailboxIOSpark implements MailboxIO {
   private final SparkMax rollerOne = new SparkMax(ROLLER_ONE_CAN_ID, MotorType.kBrushless);
   private final SparkMax rollerTwo = new SparkMax(ROLLER_TWO_CAN_ID, MotorType.kBrushless);
   private final SparkMax positionMotor = new SparkMax(POSITION_MOTOR_CAN_ID, MotorType.kBrushless);
-  private final SparkClosedLoopController positionController = positionMotor.getClosedLoopController();
+  private final SparkClosedLoopController positionController =
+      positionMotor.getClosedLoopController();
 
   public MailboxIOSpark() {
     var rollerConfig = new SparkMaxConfig();
-    rollerConfig.idleMode(IdleMode.kCoast).smartCurrentLimit(CURRENT_LIMIT_AMPS).voltageCompensation(12.0);
+    rollerConfig
+        .idleMode(IdleMode.kCoast)
+        .smartCurrentLimit(CURRENT_LIMIT_AMPS)
+        .voltageCompensation(12.0);
     configure(rollerOne, rollerConfig);
     configure(rollerTwo, rollerConfig);
 
@@ -39,7 +43,9 @@ public class MailboxIOSpark implements MailboxIO {
     tryUntilOk(
         motor,
         5,
-        () -> motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters));
+        () ->
+            motor.configure(
+                config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters));
   }
 
   @Override

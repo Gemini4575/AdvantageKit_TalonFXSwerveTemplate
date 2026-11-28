@@ -36,6 +36,11 @@ public class Mailbox extends SubsystemBase {
     io.setRollerTwo(output);
   }
 
+  public void setRollers(double output) {
+    io.setRollerOne(output);
+    io.setRollerTwo(output);
+  }
+
   public void stopRollerOne() {
     io.setRollerOne(0.0);
   }

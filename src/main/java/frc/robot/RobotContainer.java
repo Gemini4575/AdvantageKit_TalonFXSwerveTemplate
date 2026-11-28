@@ -138,11 +138,13 @@ public class RobotContainer {
     new JoystickButton(operator, 5).onTrue(intake.raiseToStore());
 
     /* Mailbox buttons: rollers run while held; button 3 toggles the position motor target. */
-    new JoystickButton(operator, 1)
+    new JoystickButton(operator, 18)
         .whileTrue(Commands.runEnd(() -> mailbox.setRollerOne(1.0), mailbox::stopRollerOne));
-    new JoystickButton(operator, 2)
+    new JoystickButton(operator, 17)
         .whileTrue(Commands.runEnd(() -> mailbox.setRollerTwo(1.0), mailbox::stopRollerTwo));
     new JoystickButton(operator, 3).onTrue(mailbox.togglePosition());
+
+    // new JoystickButton(operator, 14).onTrue(new IntakeD)
   }
 
   /**
