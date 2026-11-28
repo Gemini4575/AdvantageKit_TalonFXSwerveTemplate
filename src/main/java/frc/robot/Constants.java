@@ -96,6 +96,17 @@ public final class Constants {
     public static final double Intake_Up_SetPoint = 5;
   }
 
+  public static final class MailboxConstants {
+    public static final int ROLLER_ONE_CAN_ID = 6;
+    public static final int ROLLER_TWO_CAN_ID = 7;
+    public static final int POSITION_MOTOR_CAN_ID = 12;
+    public static final int CURRENT_LIMIT_AMPS = 30;
+    public static final double POSITION_KP = 0.1;
+    // These are encoder rotations; adjust to match the mailbox mechanism's two physical positions.
+    public static final double POSITION_ONE_ROTATIONS = 0.0;
+    public static final double POSITION_TWO_ROTATIONS = 1.0;
+  }
+
   public static final class ShooterConstants {
     // Constants
     public static final int SHOOTER_MOTOR_ID_0 = 13;
