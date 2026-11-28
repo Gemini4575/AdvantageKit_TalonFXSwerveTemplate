@@ -38,10 +38,10 @@ import java.util.function.Supplier;
 public class Elevator extends SubsystemBase {
   /** Position setpoints for the elevator. */
   public enum Setpoint {
-    Top(Rotations.of(-4.5)),
+    Top(Rotations.of(-3)),
     Middle(Rotations.of(-2)),
-    Bottom(Rotations.of(-1)),
-    Resting(Rotations.of(-2));
+    Bottom(Rotations.of(-0.3)),
+    Resting(Rotations.of(-1));
 
     /** The position target of the setpoint in angular units. */
     public final Angle target;
@@ -62,7 +62,7 @@ public class Elevator extends SubsystemBase {
   private static final int kNumConfigAttempts = 2;
 
   private static final double kGearRatio = 6;
-  private static final Distance kDrumRadius = Meters.of(0.0223012);
+  private static final Distance kDrumRadius = Meters.of(0.00056645048);
   private static final Distance kMaxHeight = Meters.of(0);
 
   /* leader and follower motors */
@@ -136,13 +136,13 @@ public class Elevator extends SubsystemBase {
               leaderInitialConfigs
                   .Slot0
                   .clone()
-                  .withKP(0.1)
+                  .withKP(8)
                   .withKI(0)
                   .withKD(0)
                   .withKS(0.2)
-                  .withKV(0.72)
-                  .withKA(0)
-                  .withKG(0)
+                  .withKV(0)
+                  .withKA(0.018)
+                  .withKG(1)
                   .withGravityType(GravityTypeValue.Elevator_Static))
           .withFeedback(leaderInitialConfigs.Feedback.clone().withSensorToMechanismRatio(6))
           .withHardwareLimitSwitch(
@@ -163,8 +163,8 @@ public class Elevator extends SubsystemBase {
               leaderInitialConfigs
                   .MotionMagic
                   .clone()
-                  .withMotionMagicCruiseVelocity(RotationsPerSecond.of(13.333333333333334))
-                  .withMotionMagicAcceleration(RotationsPerSecondPerSecond.of(66.66666666666667)));
+                  .withMotionMagicCruiseVelocity(RotationsPerSecond.of(10))
+                  .withMotionMagicAcceleration(RotationsPerSecondPerSecond.of(66)));
 
   /** Configs for {@link #motor_id_2}. */
   private final TalonFXConfiguration motor_id_2Configs =
@@ -195,13 +195,13 @@ public class Elevator extends SubsystemBase {
               motorInitialConfigs
                   .HardwareLimitSwitch
                   .clone()
-                  .withForwardLimitEnable(true)
+                  .withForwardLimitEnable(false)
                   .withForwardLimitAutosetPositionEnable(false)
                   .withForwardLimitRemoteSensorID(0)
                   .withForwardLimitSource(ForwardLimitSourceValue.LimitSwitchPin)
                   .withForwardLimitType(ForwardLimitTypeValue.NormallyOpen)
                   .withReverseLimitAutosetPositionEnable(false)
-                  .withReverseLimitEnable(true)
+                  .withReverseLimitEnable(false)
                   .withReverseLimitRemoteSensorID(0)
                   .withReverseLimitSource(ReverseLimitSourceValue.LimitSwitchPin)
                   .withReverseLimitType(ReverseLimitTypeValue.NormallyOpen))

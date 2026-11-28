@@ -125,6 +125,8 @@ public class RobotContainer {
     new JoystickButton(operator, 11).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Resting));
 
     new JoystickButton(operator, 13).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Top));
+
+    new JoystickButton(operator, 19).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Middle));
   }
 
   /**
