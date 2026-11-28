@@ -69,6 +69,28 @@ public class Intake extends SubsystemBase {
     stopRotator();
   }
 
+  /** Lower the intake while running the rollers; the rollers stop when the command ends. */
+  public Command lowerAndIntakeWhileHeld() {
+    return Commands.run(
+            () -> {
+              moveDownToIntake();
+              intake();
+            },
+            this)
+        .finallyDo(
+            () -> {
+              stopIntake();
+              stopRotator();
+            });
+  }
+
+  /** Raise the intake to its stored position. */
+  public Command raiseToStore() {
+    return Commands.run(this::moveUpToStore, this)
+        .until(this::isRotatorNearUp)
+        .finallyDo(this::stopRotator);
+  }
+
   public boolean moveDownToIntake() {
     if (rotatorIO.setIntakeOpenLoopUntilSetpointDown()) {
       stopRotator();

@@ -133,6 +133,10 @@ public class RobotContainer {
 
     new JoystickButton(operator, 13).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Top));
 
+    /* Intake: lower and run only while held; raising completes after the up setpoint is reached. */
+    new JoystickButton(operator, 4).whileTrue(intake.lowerAndIntakeWhileHeld());
+    new JoystickButton(operator, 5).onTrue(intake.raiseToStore());
+
     /* Mailbox buttons: rollers run while held; button 3 toggles the position motor target. */
     new JoystickButton(operator, 1)
         .whileTrue(Commands.runEnd(() -> mailbox.setRollerOne(1.0), mailbox::stopRollerOne));
