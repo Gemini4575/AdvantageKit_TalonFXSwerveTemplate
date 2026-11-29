@@ -29,7 +29,7 @@ import frc.robot.subsystems.topdeck.elevator.Elevator;
 import frc.robot.subsystems.topdeck.intake.Intake;
 import frc.robot.subsystems.topdeck.intake.IntakeIOSim;
 import frc.robot.subsystems.topdeck.intake.IntakeIOSpark;
-import frc.robot.subsystems.topdeck.intake.IntakeIOTanlonFX;
+import frc.robot.subsystems.topdeck.intake.IntakeIONeo;
 import frc.robot.subsystems.topdeck.intake.intakeIO;
 import frc.robot.subsystems.topdeck.mailbox.Mailbox;
 import frc.robot.subsystems.topdeck.mailbox.MailboxIO;
@@ -61,7 +61,7 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
-        intake = new Intake(new IntakeIOSpark(), new IntakeIOTanlonFX());
+        intake = new Intake(new IntakeIOSpark(), new IntakeIONeo());
         elevator = new Elevator();
         mailbox = new Mailbox(new MailboxIOSpark());
         break;
