@@ -1,12 +1,8 @@
 package frc.robot.subsystems.topdeck.mailbox;
 
-import static frc.robot.Constants.MailboxConstants.POSITION_ONE_ROTATIONS;
-import static frc.robot.Constants.MailboxConstants.POSITION_TWO_ROTATIONS;
-
 import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.States;
 import org.littletonrobotics.junction.Logger;
 
 /** Controls the mailbox rollers and its two-position mechanism. */
@@ -55,12 +51,11 @@ public class Mailbox extends SubsystemBase {
   }
 
   /** Toggle the position motor between its two configured encoder targets. */
-  public Command togglePosition() {
-    return Commands.runOnce(
-        () -> {
-          atPositionOne = !atPositionOne;
-          io.setPosition(atPositionOne ? POSITION_ONE_ROTATIONS : POSITION_TWO_ROTATIONS);
-        },
-        this);
+  public void togglePosition() {
+    if (States.MAILBOX_OPEN) {
+      io.setMailboxOpenLoopUntilSetpointUp();
+    } else {
+      io.setMailboxOpenLoopUntilSetpointDown();
+    }
   }
 }
