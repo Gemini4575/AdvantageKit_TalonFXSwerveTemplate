@@ -15,6 +15,11 @@ public class MailboxCommand extends Command {
   }
 
   @Override
+  public void initialize() {
+    past = States.MAILBOX_OPEN;
+  }
+
+  @Override
   public void execute() {
     // Example: Set rollers to a specific speed
     mailbox.togglePosition();
@@ -25,6 +30,6 @@ public class MailboxCommand extends Command {
 
   @Override
   public boolean isFinished() {
-    return false; // This command runs until interrupted
+    return past == !States.MAILBOX_OPEN; // This command runs until interrupted
   }
 }

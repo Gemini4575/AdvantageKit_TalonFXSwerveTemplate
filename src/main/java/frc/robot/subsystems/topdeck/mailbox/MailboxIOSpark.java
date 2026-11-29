@@ -72,10 +72,10 @@ public class MailboxIOSpark implements MailboxIO {
 
   @Override
   public boolean setMailboxOpenLoopUntilSetpointDown() {
-    positionMotor.set(0.05);
-    States.MAILBOX_OPEN = true;
+    positionMotor.set(0.125);
     if (positionMotor.getEncoder().getPosition() >= POSITION_TWO_ROTATIONS) {
       stopPositionMotor();
+      States.MAILBOX_OPEN = true;
     }
 
     return positionMotor.getEncoder().getPosition() >= POSITION_TWO_ROTATIONS;
@@ -83,10 +83,10 @@ public class MailboxIOSpark implements MailboxIO {
 
   @Override
   public boolean setMailboxOpenLoopUntilSetpointUp() {
-    positionMotor.set(-0.05);
-    States.MAILBOX_OPEN = false;
+    positionMotor.set(-0.125);
     if (positionMotor.getEncoder().getPosition() <= POSITION_ONE_ROTATIONS) {
       stopPositionMotor();
+      States.MAILBOX_OPEN = false;
     }
     return positionMotor.getEncoder().getPosition() <= POSITION_ONE_ROTATIONS;
   }
