@@ -6,12 +6,12 @@ import static frc.robot.util.SparkUtil.tryUntilOk;
 import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
 import com.revrobotics.ResetMode;
-import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import frc.robot.Constants.States;
 
 /** Spark MAX implementation for the mailbox's three NEO motors. */
 public class MailboxIOSpark implements MailboxIO {
@@ -24,7 +24,7 @@ public class MailboxIOSpark implements MailboxIO {
   public MailboxIOSpark() {
     var rollerConfig = new SparkMaxConfig();
     rollerConfig
-        .idleMode(IdleMode.kCoast)
+        .idleMode(IdleMode.kBrake)
         .smartCurrentLimit(CURRENT_LIMIT_AMPS)
         .voltageCompensation(12.0);
     configure(rollerOne, rollerConfig);
@@ -37,6 +37,7 @@ public class MailboxIOSpark implements MailboxIO {
         .voltageCompensation(12.0);
     positionConfig.closedLoop.pid(POSITION_KP, 0.0, 0.0);
     configure(positionMotor, positionConfig);
+    positionMotor.getEncoder().setPosition(0.0);
   }
 
   private static void configure(SparkMax motor, SparkMaxConfig config) {
@@ -70,7 +71,28 @@ public class MailboxIOSpark implements MailboxIO {
   }
 
   @Override
-  public void setPosition(double rotations) {
-    positionController.setSetpoint(rotations, ControlType.kPosition);
+  public boolean setMailboxOpenLoopUntilSetpointDown() {
+    positionMotor.set(0.05);
+    States.MAILBOX_OPEN = true;
+    if (positionMotor.getEncoder().getPosition() >= POSITION_TWO_ROTATIONS) {
+      stopPositionMotor();
+    }
+
+    return positionMotor.getEncoder().getPosition() >= POSITION_TWO_ROTATIONS;
+  }
+
+  @Override
+  public boolean setMailboxOpenLoopUntilSetpointUp() {
+    positionMotor.set(-0.05);
+    States.MAILBOX_OPEN = false;
+    if (positionMotor.getEncoder().getPosition() <= POSITION_ONE_ROTATIONS) {
+      stopPositionMotor();
+    }
+    return positionMotor.getEncoder().getPosition() <= POSITION_ONE_ROTATIONS;
+  }
+
+  @Override
+  public void stopPositionMotor() {
+    positionMotor.set(0.0);
   }
 }

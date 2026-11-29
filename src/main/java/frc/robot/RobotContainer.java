@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.DriveCommands;
@@ -134,15 +135,16 @@ public class RobotContainer {
     new JoystickButton(operator, 13).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Top));
 
     /* Intake: lower and run only while held; raising completes after the up setpoint is reached. */
-    new JoystickButton(operator, 4).whileTrue(intake.lowerAndIntakeWhileHeld());
-    new JoystickButton(operator, 5).onTrue(intake.raiseToStore());
+    new JoystickButton(operator, 14).whileTrue(intake.lowerAndIntakeWhileHeld());
+    new JoystickButton(operator, 8).onTrue(intake.raiseToStore());
 
     /* Mailbox buttons: rollers run while held; button 3 toggles the position motor target. */
     new JoystickButton(operator, 18)
         .whileTrue(Commands.runEnd(() -> mailbox.setRollerOne(1.0), mailbox::stopRollerOne));
     new JoystickButton(operator, 17)
         .whileTrue(Commands.runEnd(() -> mailbox.setRollerTwo(1.0), mailbox::stopRollerTwo));
-    new JoystickButton(operator, 3).onTrue(mailbox.togglePosition());
+    new JoystickButton(operator, 10)
+        .whileTrue((new InstantCommand(() -> mailbox.togglePosition())));
 
     // new JoystickButton(operator, 14).onTrue(new IntakeD)
   }

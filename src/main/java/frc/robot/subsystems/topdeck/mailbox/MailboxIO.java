@@ -20,5 +20,13 @@ public interface MailboxIO {
 
   default void setRollerTwo(double output) {}
 
-  default void setPosition(double rotations) {}
+  default boolean setMailboxOpenLoopUntilSetpointDown() {
+    return false;
+  }
+
+  default boolean setMailboxOpenLoopUntilSetpointUp() {
+    return false;
+  }
+
+  default void stopPositionMotor() {}
 }
