@@ -17,6 +17,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.elevator.Bottom;
 import frc.robot.commands.mailbox.MailboxCommand;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.Drive;
@@ -27,9 +28,9 @@ import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.topdeck.elevator.Elevator;
 import frc.robot.subsystems.topdeck.intake.Intake;
+import frc.robot.subsystems.topdeck.intake.IntakeIONeo;
 import frc.robot.subsystems.topdeck.intake.IntakeIOSim;
 import frc.robot.subsystems.topdeck.intake.IntakeIOSpark;
-import frc.robot.subsystems.topdeck.intake.IntakeIONeo;
 import frc.robot.subsystems.topdeck.intake.intakeIO;
 import frc.robot.subsystems.topdeck.mailbox.Mailbox;
 import frc.robot.subsystems.topdeck.mailbox.MailboxIO;
@@ -128,25 +129,30 @@ public class RobotContainer {
                 drive, () -> driver.getY(), () -> driver.getX(), Rotation2d.fromDegrees(180.0)));
 
     /* Elevator Buttons */
-    new JoystickButton(operator, 12).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Bottom));
+    new JoystickButton(operator, 8).onTrue(new Bottom(elevator));
 
-    new JoystickButton(operator, 11).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Resting));
+    new JoystickButton(operator, 14).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Resting));
 
-    new JoystickButton(operator, 13).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Top));
+    new JoystickButton(operator, 7).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.L1));
+
+    new JoystickButton(operator, 19).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.L2));
+
+    new JoystickButton(operator, 20).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.L3));
 
     /* Intake: lower and run only while held; raising completes after the up setpoint is reached. */
-    new JoystickButton(operator, 14).whileTrue(intake.lowerAndIntakeWhileHeld());
-    new JoystickButton(operator, 8).onTrue(intake.raiseToStore());
+    new JoystickButton(operator, 10).whileTrue(intake.lowerAndIntakeWhileHeld());
+    new JoystickButton(operator, 17).onTrue(intake.raiseToStore());
 
     /* Mailbox buttons: rollers run while held; button 3 toggles the position motor target. */
-    new JoystickButton(operator, 18)
-        .whileTrue(Commands.runEnd(() -> mailbox.setRollerOne(1.0), mailbox::stopRollerOne));
-    new JoystickButton(operator, 17)
-        .whileTrue(Commands.runEnd(() -> mailbox.setRollerTwo(1.0), mailbox::stopRollerTwo));
+    new JoystickButton(operator, 11)
+        .whileTrue(Commands.runEnd((() -> mailbox.setRollerOne(1.0)), mailbox::stopRollerOne))
+        .whileTrue((Commands.runEnd(() -> mailbox.setRollerTwo(1.0), mailbox::stopRollerTwo)));
 
-    new JoystickButton(operator, 20)
-        .whileTrue(Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne));
-    new JoystickButton(operator, 10).onTrue((new MailboxCommand(mailbox)));
+    new JoystickButton(operator, 15)
+        .whileTrue(
+            (new MailboxCommand(mailbox)
+                .andThen(
+                    Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne))));
 
     // new JoystickButton(operator, 14).onTrue(new IntakeD)
   }

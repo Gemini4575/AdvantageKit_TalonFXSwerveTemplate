@@ -50,7 +50,9 @@ public class IntakeIONeo implements intakeIO {
     tryUntilOk(
         motor,
         5,
-        () -> motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters));
+        () ->
+            motor.configure(
+                config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters));
   }
 
   @Override

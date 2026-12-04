@@ -38,9 +38,12 @@ import java.util.function.Supplier;
 public class Elevator extends SubsystemBase {
   /** Position setpoints for the elevator. */
   public enum Setpoint {
-    Top(Rotations.of(-3.15)),
+    L3(Rotations.of(-4.1322)),
+    L2(Rotations.of(-3.15)),
+    L1(Rotation.of(-2.2524)),
     Middle(Rotations.of(-2)),
-    Bottom(Rotations.of(-0.3)),
+    Bottom1(Rotations.of(-0.5)),
+    Bottom2(Rotations.of(-0.1)),
     Resting(Rotations.of(-1));
 
     /** The position target of the setpoint in angular units. */
@@ -94,7 +97,7 @@ public class Elevator extends SubsystemBase {
       new ElevatorSim(
           DCMotor.getKrakenX60Foc(2),
           kGearRatio,
-          5,
+          25,
           kDrumRadius.in(Meters),
           0.0,
           kMaxHeight.in(Meters),

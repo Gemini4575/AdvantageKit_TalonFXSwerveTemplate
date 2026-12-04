@@ -43,12 +43,12 @@ public class Intake extends SubsystemBase {
 
   public void intake() {
     Constants.States.INTAKE_ON = true;
-    rollerIO.setKrakenVoltage(12);
+    rollerIO.setKrakenVoltage(-12);
   }
 
   public void outtake() {
     Constants.States.INTAKE_ON = true;
-    rollerIO.setKrakenVoltage(-12);
+    rollerIO.setKrakenVoltage(12);
   }
 
   public void stopIntake() {
