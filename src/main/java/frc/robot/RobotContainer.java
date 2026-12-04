@@ -129,15 +129,28 @@ public class RobotContainer {
                 drive, () -> driver.getY(), () -> driver.getX(), Rotation2d.fromDegrees(180.0)));
 
     /* Elevator Buttons */
-    new JoystickButton(operator, 8).onTrue(new Bottom(elevator));
+    new JoystickButton(operator, 8)
+        .onTrue(Commands.parallel(new Bottom(elevator), mailbox.ensureClosed()));
 
-    new JoystickButton(operator, 14).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Resting));
+    new JoystickButton(operator, 14)
+        .onTrue(
+            Commands.parallel(
+                elevator.goToSetpoint(() -> Elevator.Setpoint.Resting), mailbox.ensureClosed()));
 
-    new JoystickButton(operator, 7).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.L1));
+    new JoystickButton(operator, 7)
+        .onTrue(
+            Commands.parallel(
+                elevator.goToSetpoint(() -> Elevator.Setpoint.L1), mailbox.ensureOpen()));
 
-    new JoystickButton(operator, 19).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.L2));
+    new JoystickButton(operator, 19)
+        .onTrue(
+            Commands.parallel(
+                elevator.goToSetpoint(() -> Elevator.Setpoint.L2), mailbox.ensureOpen()));
 
-    new JoystickButton(operator, 20).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.L3));
+    new JoystickButton(operator, 20)
+        .onTrue(
+            Commands.parallel(
+                elevator.goToSetpoint(() -> Elevator.Setpoint.L3), mailbox.ensureOpen()));
 
     /* Intake: lower and run only while held; raising completes after the up setpoint is reached. */
     new JoystickButton(operator, 10).whileTrue(intake.lowerAndIntakeWhileHeld());
@@ -149,10 +162,7 @@ public class RobotContainer {
         .whileTrue((Commands.runEnd(() -> mailbox.setRollerTwo(1.0), mailbox::stopRollerTwo)));
 
     new JoystickButton(operator, 15)
-        .whileTrue(
-            (new MailboxCommand(mailbox)
-                .andThen(
-                    Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne))));
+        .whileTrue(Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne));
 
     // new JoystickButton(operator, 14).onTrue(new IntakeD)
   }

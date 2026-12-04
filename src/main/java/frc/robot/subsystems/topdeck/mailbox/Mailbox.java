@@ -1,6 +1,8 @@
 package frc.robot.subsystems.topdeck.mailbox;
 
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.States;
 import org.littletonrobotics.junction.Logger;
@@ -57,5 +59,25 @@ public class Mailbox extends SubsystemBase {
     } else {
       io.setMailboxOpenLoopUntilSetpointDown();
     }
+  }
+
+  /** Move the flap out if it is currently closed. */
+  public Command ensureOpen() {
+    if (States.MAILBOX_OPEN) {
+      return Commands.none();
+    }
+    return Commands.run(() -> io.setMailboxOpenLoopUntilSetpointDown(), this)
+        .until(() -> States.MAILBOX_OPEN)
+        .finallyDo(interrupted -> io.stopPositionMotor());
+  }
+
+  /** Move the flap in if it is currently open. */
+  public Command ensureClosed() {
+    if (!States.MAILBOX_OPEN) {
+      return Commands.none();
+    }
+    return Commands.run(() -> io.setMailboxOpenLoopUntilSetpointUp(), this)
+        .until(() -> !States.MAILBOX_OPEN)
+        .finallyDo(interrupted -> io.stopPositionMotor());
   }
 }
