@@ -1,10 +1,14 @@
 package frc.robot.subsystems.topdeck.mailbox;
 
+import static frc.robot.Constants.MailboxConstants.POSITION_ONE_ROTATIONS;
+import static frc.robot.Constants.MailboxConstants.POSITION_TWO_ROTATIONS;
+
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.States;
+import java.util.Set;
 import org.littletonrobotics.junction.Logger;
 
 /** Controls the mailbox rollers and its two-position mechanism. */
@@ -63,21 +67,25 @@ public class Mailbox extends SubsystemBase {
 
   /** Move the flap out if it is currently closed. */
   public Command ensureOpen() {
-    if (States.MAILBOX_OPEN) {
-      return Commands.none();
-    }
-    return Commands.run(() -> io.setMailboxOpenLoopUntilSetpointDown(), this)
-        .until(() -> States.MAILBOX_OPEN)
-        .finallyDo(interrupted -> io.stopPositionMotor());
+    return Commands.defer(
+        () ->
+            inputs.positionRotations >= POSITION_TWO_ROTATIONS
+                ? Commands.none()
+                : Commands.run(() -> io.setMailboxOpenLoopUntilSetpointDown(), this)
+                    .until(() -> inputs.positionRotations >= POSITION_TWO_ROTATIONS)
+                    .finallyDo(interrupted -> io.stopPositionMotor()),
+        Set.of(this));
   }
 
   /** Move the flap in if it is currently open. */
   public Command ensureClosed() {
-    if (!States.MAILBOX_OPEN) {
-      return Commands.none();
-    }
-    return Commands.run(() -> io.setMailboxOpenLoopUntilSetpointUp(), this)
-        .until(() -> !States.MAILBOX_OPEN)
-        .finallyDo(interrupted -> io.stopPositionMotor());
+    return Commands.defer(
+        () ->
+            inputs.positionRotations <= POSITION_ONE_ROTATIONS
+                ? Commands.none()
+                : Commands.run(() -> io.setMailboxOpenLoopUntilSetpointUp(), this)
+                    .until(() -> inputs.positionRotations <= POSITION_ONE_ROTATIONS)
+                    .finallyDo(interrupted -> io.stopPositionMotor()),
+        Set.of(this));
   }
 }
