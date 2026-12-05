@@ -14,9 +14,11 @@ import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.auto.MoveForwardSlow;
 import frc.robot.commands.elevator.Bottom;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.Drive;
@@ -170,7 +172,19 @@ public class RobotContainer {
    * @return the autonomous command selected on the dashboard.
    */
   public Command getAutonomousCommand() {
-    return autoChooser.get();
+    return new SequentialCommandGroup(
+        intake.lowerAndIntakeWhileHeld().withTimeout(2.0),
+        Commands.parallel(
+                elevator.goToSetpoint(() -> Elevator.Setpoint.Resting), mailbox.ensureClosed()),
+        intake.raiseToStore().withTimeout(2.0),
+        new MoveForwardSlow(drive, () -> 2.0),
+        Commands.parallel(
+                elevator.goToSetpoint(() -> Elevator.Setpoint.L2), mailbox.ensureOpen()),
+         Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(2.0),
+        Commands.parallel(
+                elevator.goToSetpoint(() -> Elevator.Setpoint.L3), mailbox.ensureOpen()),
+        Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(2.0)
+    );
   }
 
   /** Updates the dashboard autonomous preview. Call this while disabled. */
