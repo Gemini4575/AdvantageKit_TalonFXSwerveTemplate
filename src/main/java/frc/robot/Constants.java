@@ -103,8 +103,8 @@ public final class Constants {
     public static final int CURRENT_LIMIT_AMPS = 30;
     public static final double POSITION_KP = 1.0;
     // These are encoder rotations; adjust to match the mailbox mechanism's two physical positions.
-    public static final double POSITION_ONE_ROTATIONS = 0.0;
-    public static final double POSITION_TWO_ROTATIONS = 10.0;
+    public static final double POSITION_ONE_ROTATIONS = -3.0;
+    public static final double POSITION_TWO_ROTATIONS = 5.0;
   }
 
   public static final class ShooterConstants {
