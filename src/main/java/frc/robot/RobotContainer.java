@@ -175,16 +175,13 @@ public class RobotContainer {
     return new SequentialCommandGroup(
         intake.lowerAndIntakeWhileHeld().withTimeout(2.0),
         Commands.parallel(
-                elevator.goToSetpoint(() -> Elevator.Setpoint.Resting), mailbox.ensureClosed()),
+            elevator.goToSetpoint(() -> Elevator.Setpoint.Resting), mailbox.ensureClosed()),
         intake.raiseToStore().withTimeout(2.0),
         new MoveForwardSlow(drive, () -> 2.0),
-        Commands.parallel(
-                elevator.goToSetpoint(() -> Elevator.Setpoint.L2), mailbox.ensureOpen()),
-         Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(2.0),
-        Commands.parallel(
-                elevator.goToSetpoint(() -> Elevator.Setpoint.L3), mailbox.ensureOpen()),
-        Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(2.0)
-    );
+        Commands.parallel(elevator.goToSetpoint(() -> Elevator.Setpoint.L2), mailbox.ensureOpen()),
+        Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(2.0),
+        Commands.parallel(elevator.goToSetpoint(() -> Elevator.Setpoint.L3), mailbox.ensureOpen()),
+        Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(2.0));
   }
 
   /** Updates the dashboard autonomous preview. Call this while disabled. */
