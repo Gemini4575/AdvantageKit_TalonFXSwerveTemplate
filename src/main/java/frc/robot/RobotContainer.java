@@ -175,7 +175,7 @@ public class RobotContainer {
     return new SequentialCommandGroup(
         intake.lowerAndIntakeWhileHeld().withTimeout(2.0),
         Commands.parallel(
-                elevator.goToSetpoint(() -> Elevator.Setpoint.Resting), mailbox.ensureClosed()),
+                elevator.goToSetpoint(() -> Elevator.Setpoint.Middle), mailbox.ensureClosed()),
         intake.raiseToStore().withTimeout(2.0),
         new MoveForwardSlow(drive, () -> 2.0),
         Commands.parallel(
