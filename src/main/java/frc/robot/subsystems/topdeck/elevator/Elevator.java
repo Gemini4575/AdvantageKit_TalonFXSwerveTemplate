@@ -291,10 +291,7 @@ public class Elevator extends SubsystemBase {
           targetRead = target;
         })
         .until(() -> Math.abs(getPosition().in(Rotations) - target.target.in(Rotations)) < 0.2)
-        .finallyDo(
-            interrupted -> {
-              holdPosition();
-            });
+        .andThen(holdPosition());
   }
 
   /**
