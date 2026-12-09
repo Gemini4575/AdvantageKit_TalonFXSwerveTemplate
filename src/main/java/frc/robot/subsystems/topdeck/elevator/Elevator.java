@@ -282,8 +282,7 @@ public class Elevator extends SubsystemBase {
    */
   public Command goToSetpoint(Supplier<Setpoint> setpoint) {
     Setpoint target = setpoint.get();
-    return run(
-        () -> {
+    return run(() -> {
           setpointRequest.withPosition(target.target);
           motor_id_1.setControl(setpointRequest);
         })
@@ -329,6 +328,8 @@ public class Elevator extends SubsystemBase {
   public void periodic() {
     /* refresh all status signals */
     BaseStatusSignal.refreshAll(motor_id_1Position, motor_id_1Velocity, motor_id_1TorqueCurrent);
+
+    SmartDashboard.putNumber("Elevator Position", getPosition().in(Rotations));
 
     motor_id_1Mech2d.setLength(
         motor_id_1Position.getValueAsDouble() * kDrumRadius.in(Meters) * 2 * Math.PI);

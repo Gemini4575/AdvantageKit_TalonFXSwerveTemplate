@@ -18,6 +18,7 @@ import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.auto.MoveForwardSlow;
 import frc.robot.commands.elevator.Bottom;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.Drive;
@@ -175,16 +176,15 @@ public class RobotContainer {
    */
   public Command getAutonomousCommand() {
     return new SequentialCommandGroup(
-        intake.lowerAndIntakeWhileHeld().withTimeout(2.0),
+        intake.lowerAndIntakeWhileHeld().withTimeout(1.5),
         Commands.parallel(
-                elevator.goToSetpoint(() -> Elevator.Setpoint.Middle), mailbox.ensureClosed())
-            .withTimeout(1.0));
-    // intake.raiseToStore().withTimeout(2.0),
-    // new MoveForwardSlow(drive, () -> 2.0),
-    // Commands.parallel(elevator.goToSetpoint(() -> Elevator.Setpoint.L2), mailbox.ensureOpen()),
-    // Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(2.0),
-    // Commands.parallel(elevator.goToSetpoint(() -> Elevator.Setpoint.L3), mailbox.ensureOpen()),
-    // Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(2.0));
+            elevator.goToSetpoint(() -> Elevator.Setpoint.Middle), mailbox.ensureClosed()),
+        intake.raiseToStore().withTimeout(2.0),
+        new MoveForwardSlow(drive, () -> 2.0),
+        Commands.parallel(elevator.goToSetpoint(() -> Elevator.Setpoint.L2), mailbox.ensureOpen()),
+        Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(2.0),
+        Commands.parallel(elevator.goToSetpoint(() -> Elevator.Setpoint.L3), mailbox.ensureOpen()),
+        Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(2.0));
   }
 
   /** Updates the dashboard autonomous preview. Call this while disabled. */
