@@ -274,7 +274,7 @@ public class Elevator extends SubsystemBase {
                 }));
   }
 
-  private Setpoint targetRead;
+  private Setpoint targetRead = Setpoint.Bottom2;
 
   /**
    * Drives the elevator to the provided position setpoint.
@@ -284,18 +284,16 @@ public class Elevator extends SubsystemBase {
    */
   public Command goToSetpoint(Supplier<Setpoint> setpoint) {
     Setpoint target = setpoint.get();
-    targetRead = target;
+
     return run(() -> {
           setpointRequest.withPosition(target.target);
           motor_id_1.setControl(setpointRequest);
+          targetRead = target;
         })
-        .until(() -> Math.abs(getPosition().in(Rotations) - target.target.in(Rotations)) < 0.05)
+        .until(() -> Math.abs(getPosition().in(Rotations) - target.target.in(Rotations)) < 0.2)
         .finallyDo(
             interrupted -> {
-              if (!interrupted) {
-                setpointRequest.withPosition(getPosition());
-                motor_id_1.setControl(setpointRequest);
-              }
+              holdPosition();
             });
   }
 
