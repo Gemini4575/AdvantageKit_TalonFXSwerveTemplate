@@ -281,11 +281,13 @@ public class Elevator extends SubsystemBase {
    * @return Command to run
    */
   public Command goToSetpoint(Supplier<Setpoint> setpoint) {
+    Setpoint target = setpoint.get();
     return run(
         () -> {
-          setpointRequest.withPosition(setpoint.get().target);
+          setpointRequest.withPosition(target.target);
           motor_id_1.setControl(setpointRequest);
-        });
+        })
+        .until(() -> Math.abs(getPosition().in(Rotations) - target.target.in(Rotations)) < 0.05);
   }
 
   /**
