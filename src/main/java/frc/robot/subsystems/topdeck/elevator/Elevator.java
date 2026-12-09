@@ -38,9 +38,9 @@ import java.util.function.Supplier;
 public class Elevator extends SubsystemBase {
   /** Position setpoints for the elevator. */
   public enum Setpoint {
-    L3(Rotations.of(-4.1322)),
-    L2(Rotations.of(-3.15)),
-    L1(Rotation.of(-2.2524)),
+    L3(Rotations.of(-4.2322)),
+    L2(Rotations.of(-3.25)),
+    L1(Rotation.of(-2.3524)),
     Middle(Rotations.of(-2)),
     Bottom1(Rotations.of(-0.5)),
     Bottom2(Rotations.of(-0.1)),
