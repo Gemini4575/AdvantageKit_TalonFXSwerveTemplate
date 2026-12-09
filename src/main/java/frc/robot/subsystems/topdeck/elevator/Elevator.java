@@ -274,6 +274,8 @@ public class Elevator extends SubsystemBase {
                 }));
   }
 
+  private Setpoint targetRead;
+
   /**
    * Drives the elevator to the provided position setpoint.
    *
@@ -282,11 +284,19 @@ public class Elevator extends SubsystemBase {
    */
   public Command goToSetpoint(Supplier<Setpoint> setpoint) {
     Setpoint target = setpoint.get();
+    targetRead = target;
     return run(() -> {
           setpointRequest.withPosition(target.target);
           motor_id_1.setControl(setpointRequest);
         })
-        .until(() -> Math.abs(getPosition().in(Rotations) - target.target.in(Rotations)) < 0.05);
+        .until(() -> Math.abs(getPosition().in(Rotations) - target.target.in(Rotations)) < 0.05)
+        .finallyDo(
+            interrupted -> {
+              if (!interrupted) {
+                setpointRequest.withPosition(getPosition());
+                motor_id_1.setControl(setpointRequest);
+              }
+            });
   }
 
   /**
@@ -330,6 +340,7 @@ public class Elevator extends SubsystemBase {
     BaseStatusSignal.refreshAll(motor_id_1Position, motor_id_1Velocity, motor_id_1TorqueCurrent);
 
     SmartDashboard.putNumber("Elevator Position", getPosition().in(Rotations));
+    SmartDashboard.putNumber("Elevator Setpoint", targetRead.target.in(Rotations));
 
     motor_id_1Mech2d.setLength(
         motor_id_1Position.getValueAsDouble() * kDrumRadius.in(Meters) * 2 * Math.PI);
