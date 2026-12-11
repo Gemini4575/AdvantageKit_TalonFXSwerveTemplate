@@ -43,12 +43,12 @@ public class Intake extends SubsystemBase {
 
   public void intake() {
     Constants.States.INTAKE_ON = true;
-    rollerIO.setKrakenVoltage(-12);
+    rollerIO.setKrakenVoltage(-9);
   }
 
   public void outtake() {
     Constants.States.INTAKE_ON = true;
-    rollerIO.setKrakenVoltage(12);
+    rollerIO.setKrakenVoltage(9);
   }
 
   public void stopIntake() {
@@ -88,6 +88,12 @@ public class Intake extends SubsystemBase {
   public Command raiseToStore() {
     return Commands.run(this::moveUpToStore, this)
         .until(this::isRotatorNearUp)
+        .finallyDo(this::stopRotator);
+  }
+
+  public Command CmoveDownToIntakeC() {
+    return Commands.run(this::moveDownToIntake, this)
+        .until(this::isRotatorNearDown)
         .finallyDo(this::stopRotator);
   }
 

@@ -29,4 +29,6 @@ public interface MailboxIO {
   }
 
   default void stopPositionMotor() {}
+
+  default void runPositionMotor(double speed) {}
 }

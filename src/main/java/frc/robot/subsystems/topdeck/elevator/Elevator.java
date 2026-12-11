@@ -42,6 +42,7 @@ public class Elevator extends SubsystemBase {
     L2(Rotations.of(-3.25)),
     L1(Rotation.of(-2.3524)),
     Middle(Rotations.of(-2)),
+    Intake(Rotations.of(-1.0)),
     Bottom1(Rotations.of(-0.5)),
     Bottom2(Rotations.of(-0.1)),
     Resting(Rotations.of(-1));

@@ -26,7 +26,7 @@ public class MoveForwardSlow extends Command {
 
   @Override
   public void execute() {
-    drive.runVelocity(new ChassisSpeeds(0.05, 0.0, 0.0));
+    drive.runVelocity(new ChassisSpeeds(0.3, 0.0, 0.0));
   }
 
   @Override

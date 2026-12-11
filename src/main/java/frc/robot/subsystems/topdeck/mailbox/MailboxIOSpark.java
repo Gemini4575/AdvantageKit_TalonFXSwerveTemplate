@@ -95,4 +95,9 @@ public class MailboxIOSpark implements MailboxIO {
   public void stopPositionMotor() {
     positionMotor.set(0.0);
   }
+
+  @Override
+  public void runPositionMotor(double speed) {
+    positionMotor.set(speed);
+  }
 }

@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.States;
 import java.util.Set;
+import java.util.function.DoubleSupplier;
 import org.littletonrobotics.junction.Logger;
 
 /** Controls the mailbox rollers and its two-position mechanism. */
@@ -87,5 +88,9 @@ public class Mailbox extends SubsystemBase {
                     .until(() -> inputs.positionRotations <= POSITION_ONE_ROTATIONS)
                     .finallyDo(interrupted -> io.stopPositionMotor()),
         Set.of(this));
+  }
+
+  public Command runPositionMotor(DoubleSupplier speed) {
+    return Commands.run(() -> io.runPositionMotor(speed.getAsDouble()), this);
   }
 }
