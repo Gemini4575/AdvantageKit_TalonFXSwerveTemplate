@@ -15,12 +15,9 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.DriveCommands;
-import frc.robot.commands.auto.MoveBackwardsSlow;
-import frc.robot.commands.auto.MoveForwardSlow;
 import frc.robot.commands.elevator.Bottom;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.Drive;
@@ -38,6 +35,7 @@ import frc.robot.subsystems.topdeck.intake.intakeIO;
 import frc.robot.subsystems.topdeck.mailbox.Mailbox;
 import frc.robot.subsystems.topdeck.mailbox.MailboxIO;
 import frc.robot.subsystems.topdeck.mailbox.MailboxIOSpark;
+import frc.robot.subsystems.vision.Vision;
 import frc.robot.util.AutoPreview;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
@@ -46,6 +44,7 @@ public class RobotContainer {
   private static final double SLOW_DRIVE_SCALE = 0.5;
 
   private final Drive drive;
+  private final Vision vision;
   private final Intake intake;
   private final Elevator elevator;
   private final Mailbox mailbox;
@@ -66,6 +65,7 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
+        vision = new Vision(drive, true);
         intake = new Intake(new IntakeIOSpark(), new IntakeIONeo());
         elevator = new Elevator();
         mailbox = new Mailbox(new MailboxIOSpark());
@@ -79,6 +79,7 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
+        vision = new Vision(drive, false);
         intake = new Intake(new IntakeIOSim(), new IntakeIOSim());
         elevator = new Elevator();
         mailbox = new Mailbox(new MailboxIO() {});
@@ -92,6 +93,7 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
+        vision = new Vision(drive, false);
         intake = new Intake(new intakeIO() {}, new intakeIO() {});
         elevator = new Elevator();
         mailbox = new Mailbox(new MailboxIO() {});
@@ -175,21 +177,7 @@ public class RobotContainer {
    * @return the autonomous command selected on the dashboard.
    */
   public Command getAutonomousCommand() {
-    return new SequentialCommandGroup(
-        intake.CmoveDownToIntakeC(),
-        Commands.race(
-            elevator.goToSetpoint(() -> Elevator.Setpoint.Middle), mailbox.ensureClosed()),
-        intake.raiseToStore(),
-        new MoveForwardSlow(drive, () -> 1.2),
-        Commands.race(elevator.goToSetpoint(() -> Elevator.Setpoint.L2), mailbox.ensureOpen()),
-        Commands.runEnd(() -> mailbox.setRollerOne(1.0), mailbox::stopRollerOne).withTimeout(0.5),
-        Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(1.5),
-        Commands.race(elevator.goToSetpoint(() -> Elevator.Setpoint.L3), mailbox.ensureOpen()),
-        Commands.runEnd(() -> mailbox.setRollerOne(1.0), mailbox::stopRollerOne).withTimeout(0.5),
-        Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne).withTimeout(1.5),
-        new MoveBackwardsSlow(drive, () -> 1.2),
-        intake.CmoveDownToIntakeC(),
-        Commands.parallel(new Bottom(elevator), mailbox.ensureClosed()));
+    return autoChooser.get();
   }
 
   /** Updates the dashboard autonomous preview. Call this while disabled. */

@@ -7,6 +7,9 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -53,6 +56,29 @@ public final class Constants {
     public static final double kG = 0.425;
     public static final double kV = 4.312;
     public static final double kA = 0.043;
+  }
+
+  /**
+   * PhotonVision camera names and robot-relative mounting transforms. Replace transforms with
+   * measurements from the installed cameras before relying on vision for field localization.
+   */
+  public static final class VisionConstants {
+    public static final String FRONT_LEFT_NAME = "FrontLeft";
+    public static final String FRONT_RIGHT_NAME = "FrontRight";
+    public static final String REAR_LEFT_NAME = "RearLeft";
+    public static final String REAR_RIGHT_NAME = "RearRight";
+
+    // Initial symmetric layout in meters. Angles follow WPILib's robot coordinate convention.
+    private static Transform3d camera(double x, double y, double yawDegrees) {
+      return new Transform3d(
+          new Translation3d(x, y, 0.35),
+          new Rotation3d(0.0, Math.toRadians(-15.0), Math.toRadians(yawDegrees)));
+    }
+
+    public static final Transform3d FRONT_LEFT_TRANSFORM = camera(0.30, 0.27, 45.0);
+    public static final Transform3d FRONT_RIGHT_TRANSFORM = camera(0.30, -0.27, -45.0);
+    public static final Transform3d REAR_LEFT_TRANSFORM = camera(-0.30, 0.27, 135.0);
+    public static final Transform3d REAR_RIGHT_TRANSFORM = camera(-0.30, -0.27, -135.0);
   }
 
   public static final class AdvancerConstants {
