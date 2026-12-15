@@ -27,6 +27,9 @@ import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.topdeck.elevator.Elevator;
+import frc.robot.subsystems.topdeck.elevator.ElevatorIO;
+import frc.robot.subsystems.topdeck.elevator.ElevatorIOSim;
+import frc.robot.subsystems.topdeck.elevator.ElevatorIOTalonFX;
 import frc.robot.subsystems.topdeck.intake.Intake;
 import frc.robot.subsystems.topdeck.intake.IntakeIONeo;
 import frc.robot.subsystems.topdeck.intake.IntakeIOSim;
@@ -67,7 +70,7 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         vision = new Vision(drive, true);
         intake = new Intake(new IntakeIOSpark(), new IntakeIONeo());
-        elevator = new Elevator();
+        elevator = new Elevator(new ElevatorIOTalonFX());
         mailbox = new Mailbox(new MailboxIOSpark());
         break;
 
@@ -81,7 +84,7 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.BackRight));
         vision = new Vision(drive, false);
         intake = new Intake(new IntakeIOSim(), new IntakeIOSim());
-        elevator = new Elevator();
+        elevator = new Elevator(new ElevatorIOSim());
         mailbox = new Mailbox(new MailboxIO() {});
         break;
 
@@ -95,7 +98,7 @@ public class RobotContainer {
                 new ModuleIO() {});
         vision = new Vision(drive, false);
         intake = new Intake(new intakeIO() {}, new intakeIO() {});
-        elevator = new Elevator();
+        elevator = new Elevator(new ElevatorIO() {});
         mailbox = new Mailbox(new MailboxIO() {});
         break;
     }
