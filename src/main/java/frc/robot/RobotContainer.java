@@ -47,6 +47,7 @@ public class RobotContainer {
   private static final double SLOW_DRIVE_SCALE = 0.5;
 
   private final Drive drive;
+  @SuppressWarnings("unused")
   private final Vision vision;
   private final Intake intake;
   private final Elevator elevator;

@@ -18,6 +18,7 @@ public class MailboxIOSpark implements MailboxIO {
   private final SparkMax rollerOne = new SparkMax(ROLLER_ONE_CAN_ID, MotorType.kBrushless);
   private final SparkMax rollerTwo = new SparkMax(ROLLER_TWO_CAN_ID, MotorType.kBrushless);
   private final SparkMax positionMotor = new SparkMax(POSITION_MOTOR_CAN_ID, MotorType.kBrushless);
+  @SuppressWarnings("unused")
   private final SparkClosedLoopController positionController =
       positionMotor.getClosedLoopController();
 

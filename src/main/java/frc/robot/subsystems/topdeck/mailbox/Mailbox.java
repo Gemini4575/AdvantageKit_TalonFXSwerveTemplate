@@ -16,7 +16,6 @@ import org.littletonrobotics.junction.Logger;
 public class Mailbox extends SubsystemBase {
   private final MailboxIO io;
   private final MailboxIOInputsAutoLogged inputs = new MailboxIOInputsAutoLogged();
-  private boolean atPositionOne = true;
 
   public Mailbox(MailboxIO io) {
     this.io = io;

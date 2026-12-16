@@ -1,6 +1,5 @@
 package frc.robot.subsystems.topdeck.elevator;
 
-import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
