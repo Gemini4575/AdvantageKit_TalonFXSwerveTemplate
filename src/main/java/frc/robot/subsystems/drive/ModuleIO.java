@@ -10,6 +10,14 @@ package frc.robot.subsystems.drive;
 import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
 
+/**
+ * Boundary between the swerve module's shared logic and a particular source of hardware data.
+ *
+ * <p>The input object is deliberately a plain data snapshot. A real implementation fills it from
+ * Phoenix signals, a simulator fills it from its model, and replay can restore the same fields from
+ * a WPILOG. Subsystem logic consumes only this contract, so tuning/control code can be replayed
+ * without instantiating CAN devices.
+ */
 public interface ModuleIO {
   @AutoLog
   public static class ModuleIOInputs {
@@ -27,12 +35,14 @@ public interface ModuleIO {
     public double turnAppliedVolts = 0.0;
     public double turnCurrentAmps = 0.0;
 
+    // These arrays contain synchronized high-rate samples, not just the latest 20 ms value. Drive
+    // integrates each timestamped sample to reduce pose error caused by loop/CAN timing jitter.
     public double[] odometryTimestamps = new double[] {};
     public double[] odometryDrivePositionsRad = new double[] {};
     public Rotation2d[] odometryTurnPositions = new Rotation2d[] {};
   }
 
-  /** Updates the set of loggable inputs. */
+  /** Updates every measured field in the snapshot; implementations must not retain the snapshot. */
   public default void updateInputs(ModuleIOInputs inputs) {}
 
   /** Run the drive motor at the specified open loop value. */

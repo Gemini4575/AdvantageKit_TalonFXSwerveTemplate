@@ -20,8 +20,13 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 
 /**
- * Physics sim implementation of module IO. The sim models are configured using a set of module
- * constants from Phoenix. Simulation is always based on voltage control.
+ * Physics sim implementation of module IO.
+ *
+ * <p>Two WPILib {@link DCMotorSim} models represent the drive and steer motors plus their gear
+ * reductions and inertias. PID/feedforward code turns requested velocity/angle into simulated
+ * voltage; the motor models then produce the position, velocity, and current read by the shared
+ * {@link Module} logic. It is a per-module model, not a full field model: chassis motion and contact
+ * with field objects are not simulated here.
  */
 public class ModuleIOSim implements ModuleIO {
   // TunerConstants doesn't support separate sim constants, so they are declared
@@ -69,7 +74,9 @@ public class ModuleIOSim implements ModuleIO {
 
   @Override
   public void updateInputs(ModuleIOInputs inputs) {
-    // Run closed-loop control
+    // This is the simulated controller step. A request sets its target; on each input refresh the
+    // controller computes voltage from the latest model state, just as a Talon closes its loop on
+    // real hardware.
     if (driveClosedLoop) {
       driveAppliedVolts =
           driveFFVolts + driveController.calculate(driveSim.getAngularVelocityRadPerSec());
@@ -82,7 +89,7 @@ public class ModuleIOSim implements ModuleIO {
       turnController.reset();
     }
 
-    // Update simulation state
+    // Bound voltage to the battery's nominal range before advancing each plant by one robot period.
     driveSim.setInputVoltage(MathUtil.clamp(driveAppliedVolts, -12.0, 12.0));
     turnSim.setInputVoltage(MathUtil.clamp(turnAppliedVolts, -12.0, 12.0));
     driveSim.update(0.02);

@@ -8,7 +8,14 @@ import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.PhotonPoseEstimator.PoseStrategy;
 
-/** PhotonVision implementation of the vision camera inputs. */
+/**
+ * PhotonVision implementation of one camera's input contract.
+ *
+ * <p>Unread pipeline results are converted to field-relative robot poses using the field tag layout
+ * and the camera mount transform. Multi-tag coprocessor solving is preferred; lowest-ambiguity
+ * single-tag solving is the fallback. The returned capture timestamp (rather than the current robot
+ * loop time) is what allows Drive's estimator to compensate for camera/network latency.
+ */
 public class PhotonVisionIO implements VisionIO {
   private final PhotonCamera camera;
   private final PhotonPoseEstimator estimator;

@@ -43,7 +43,9 @@ public class Robot extends LoggedRobot {
           default -> "Unknown";
         });
 
-    // Set up data receivers & replay source
+    // Logger configuration is selected before Logger.start(). REAL writes a durable WPILOG and
+    // publishes live values; SIM publishes values for dashboards; REPLAY reads a prior log and
+    // writes a second log containing the replayed/processed outputs.
     switch (Constants.currentMode) {
       case REAL:
         // Running on a real robot, log to a USB stick ("/U/logs")
@@ -90,6 +92,9 @@ public class Robot extends LoggedRobot {
     // timing (see the template project documentation for details)
     // Threads.setCurrentThreadPriority(true, 99);
 
+    // One scheduler run polls controls, executes scheduled commands, and calls every registered
+    // subsystem's periodic(). IO input capture and Logger.processInputs() therefore occur as part
+    // of that same command-based cycle, before the dashboard-only preview refresh below.
     // Runs the Scheduler. This is responsible for polling buttons, adding
     // newly-scheduled commands, running already-scheduled commands, removing
     // finished or interrupted commands, and running subsystem periodic() methods.

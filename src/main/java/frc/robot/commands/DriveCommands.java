@@ -58,7 +58,13 @@ public class DriveCommands {
   }
 
   /**
-   * Field relative drive command using two joysticks (controlling linear and angular velocities).
+   * Creates a continuously running field-relative drive command.
+   *
+   * <p>Joystick translation is interpreted as a direction and magnitude, deadbanded, and squared
+   * for finer low-speed control. Rotation is processed separately. The result is scaled to the
+   * drivetrain's configured maximum speeds, converted from field coordinates to robot coordinates,
+   * then sent to Drive. On red alliance the field frame is rotated by 180 degrees so pushing away
+   * from the driver station still moves away from the driver station.
    */
   public static Command joystickDrive(
       Drive drive,

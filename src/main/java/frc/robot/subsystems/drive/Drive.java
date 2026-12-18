@@ -49,6 +49,14 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
+/**
+ * Robot-level swerve subsystem: converts chassis requests to module requests and estimates field pose.
+ *
+ * <p>Control flows from {@code DriveCommands} or PathPlanner to {@link #runVelocity(ChassisSpeeds)},
+ * through WPILib kinematics, then to each {@link Module}. Measurements flow back through the IO
+ * snapshots and timestamped odometry arrays, into the pose estimator. Vision later contributes
+ * delayed timestamped pose observations through {@link #addVisionMeasurement}.
+ */
 public class Drive extends SubsystemBase {
   // TunerConstants doesn't include these constants, so they are declared locally
   static final double ODOMETRY_FREQUENCY = TunerConstants.kCANBus.isNetworkFD() ? 250.0 : 100.0;
@@ -120,7 +128,8 @@ public class Drive extends SubsystemBase {
     // Usage reporting for swerve template
     HAL.report(tResourceType.kResourceType_RobotDrive, tInstances.kRobotDriveSwerve_AdvantageKit);
 
-    // Start odometry thread
+    // Phoenix signals for wheel/steer positions are sampled on a dedicated thread. This improves
+    // odometry timing beyond the scheduler's normal 20 ms loop; periodic() drains the samples.
     PhoenixOdometryThread.getInstance().start();
 
     // Configure AutoBuilder for PathPlanner
@@ -185,7 +194,8 @@ public class Drive extends SubsystemBase {
       Logger.recordOutput("SwerveStates/SetpointsOptimized", new SwerveModuleState[] {});
     }
 
-    // Update odometry
+    // Integrate every synchronized sample, correcting the wheel-derived pose with gyro yaw when
+    // available. If the gyro is disconnected, wheel kinematics estimate the missing yaw change.
     double[] sampleTimestamps =
         modules[0].getOdometryTimestamps(); // All signals are sampled together
     int sampleCount = sampleTimestamps.length;
@@ -213,7 +223,8 @@ public class Drive extends SubsystemBase {
         rawGyroRotation = rawGyroRotation.plus(new Rotation2d(twist.dtheta));
       }
 
-      // Apply update
+      // Timestamped updates let WPILib insert the measurement at its actual acquisition time,
+      // which matters when camera observations arrive later than the wheel/gyro samples.
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, modulePositions);
     }
 
@@ -227,7 +238,9 @@ public class Drive extends SubsystemBase {
    * @param speeds Speeds in meters/sec
    */
   public void runVelocity(ChassisSpeeds speeds) {
-    // Calculate module setpoints
+    // Discretization compensates for the fact that motors hold a command over a finite 20 ms step.
+    // Kinematics then produces one speed/angle pair per corner, and desaturation keeps all wheel
+    // speeds within the maximum achievable value while preserving their ratios.
     ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
     SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
     SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, TunerConstants.kSpeedAt12Volts);

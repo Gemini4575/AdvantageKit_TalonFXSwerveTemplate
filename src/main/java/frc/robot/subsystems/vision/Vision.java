@@ -11,7 +11,14 @@ import frc.robot.subsystems.drive.Drive;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
-/** Logs and fuses AprilTag pose estimates from the robot's four PhotonVision cameras. */
+/**
+ * Reads AprilTag pose estimates and adds plausible, timestamped measurements to Drive's estimator.
+ *
+ * <p>PhotonVisionIO performs camera-specific estimation; this class owns policy shared across
+ * cameras: logging, field-bound checks, and confidence weighting. No object-detection or game-piece
+ * tracking is implemented here. The boolean constructor option currently selects real PhotonVision
+ * IO versus a no-op IO; it does not create simulated camera frames.
+ */
 public class Vision extends SubsystemBase {
   private static final double SINGLE_TAG_STD_DEV_METERS = 0.7;
   private static final double MULTI_TAG_STD_DEV_METERS = 0.25;
@@ -67,6 +74,11 @@ public class Vision extends SubsystemBase {
     }
   }
 
+  /**
+   * Weight distant and single-tag observations less strongly. Large standard deviations tell the
+   * pose estimator to trust wheel/gyro odometry more than that camera measurement. Single-tag yaw
+   * is effectively ignored because its rotational ambiguity is usually too large.
+   */
   private void addVisionMeasurement(VisionIOInputsAutoLogged inputs) {
     double scale =
         Math.max(1.0, inputs.averageTagDistanceMeters * inputs.averageTagDistanceMeters / 4.0);

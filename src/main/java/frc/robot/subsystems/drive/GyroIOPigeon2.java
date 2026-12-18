@@ -19,7 +19,13 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import frc.robot.generated.TunerConstants;
 import java.util.Queue;
 
-/** IO implementation for Pigeon 2. */
+/**
+ * Phoenix implementation for the Pigeon 2 gyro.
+ *
+ * <p>The high-rate yaw signal is registered with the same odometry sampler used by module position
+ * signals. That shared sampler produces aligned timestamps, so Drive can integrate a coherent gyro
+ * plus wheel sample rather than mixing sensor readings from different moments.
+ */
 public class GyroIOPigeon2 implements GyroIO {
   private final Pigeon2 pigeon =
       new Pigeon2(TunerConstants.DrivetrainConstants.Pigeon2Id, TunerConstants.kCANBus);

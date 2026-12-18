@@ -11,14 +11,12 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.Joystick;
-import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.DriveCommands;
-import frc.robot.commands.elevator.Bottom;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -26,39 +24,34 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
-import frc.robot.subsystems.topdeck.elevator.Elevator;
-import frc.robot.subsystems.topdeck.elevator.ElevatorIO;
-import frc.robot.subsystems.topdeck.elevator.ElevatorIOSim;
-import frc.robot.subsystems.topdeck.elevator.ElevatorIOTalonFX;
-import frc.robot.subsystems.topdeck.intake.Intake;
-import frc.robot.subsystems.topdeck.intake.IntakeIONeo;
-import frc.robot.subsystems.topdeck.intake.IntakeIOSim;
-import frc.robot.subsystems.topdeck.intake.IntakeIOSpark;
-import frc.robot.subsystems.topdeck.intake.intakeIO;
-import frc.robot.subsystems.topdeck.mailbox.Mailbox;
-import frc.robot.subsystems.topdeck.mailbox.MailboxIO;
-import frc.robot.subsystems.topdeck.mailbox.MailboxIOSpark;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.util.AutoPreview;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
-/** Declares the robot's active subsystems, controls, and autonomous chooser. */
+/**
+ * Composition root for the robot.
+ *
+ * <p>This class is where hardware-specific implementations are selected and connected to shared
+ * subsystem logic. Keep game strategy and detailed mechanism behavior in subsystems/commands; the
+ * container should primarily wire those pieces together, map controls, and publish operator-facing
+ * choices. This is the same broad separation used by larger robots such as the Saxons' Bunnybots
+ * project, without copying that project's game-specific mechanisms or decision system.
+ */
 public class RobotContainer {
   private static final double SLOW_DRIVE_SCALE = 0.5;
 
   private final Drive drive;
-  @SuppressWarnings("unused")
+  // Vision is constructed here so it can inject timestamped pose estimates into Drive.
   private final Vision vision;
-  private final Intake intake;
-  private final Elevator elevator;
-  private final Mailbox mailbox;
   private final Joystick driver = new Joystick(0);
-  private final Joystick operator = new Joystick(1);
-  private final XboxController debug = new XboxController(2);
   private final LoggedDashboardChooser<Command> autoChooser;
   private final AutoPreview autoPreview;
 
-  /** The container for the robot. */
+  /**
+   * Selects IO implementations first, then configures autonomous selection and driver controls.
+   * REAL uses Phoenix hardware. SIM uses the drive module model. REPLAY uses no-op IO objects:
+   * AdvantageKit fills their logged input records from the replay log during processInputs().
+   */
   public RobotContainer() {
     switch (Constants.currentMode) {
       case REAL:
@@ -70,9 +63,6 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         vision = new Vision(drive, true);
-        intake = new Intake(new IntakeIOSpark(), new IntakeIONeo());
-        elevator = new Elevator(new ElevatorIOTalonFX());
-        mailbox = new Mailbox(new MailboxIOSpark());
         break;
 
       case SIM:
@@ -84,9 +74,6 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
         vision = new Vision(drive, false);
-        intake = new Intake(new IntakeIOSim(), new IntakeIOSim());
-        elevator = new Elevator(new ElevatorIOSim());
-        mailbox = new Mailbox(new MailboxIO() {});
         break;
 
       default:
@@ -98,9 +85,6 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {});
         vision = new Vision(drive, false);
-        intake = new Intake(new intakeIO() {}, new intakeIO() {});
-        elevator = new Elevator(new ElevatorIO() {});
-        mailbox = new Mailbox(new MailboxIO() {});
         break;
     }
 
@@ -111,14 +95,13 @@ public class RobotContainer {
   }
 
   private void configureButtonBindings() {
+    // Default commands run whenever no other scheduled command requires Drive. Suppliers are read
+    // on every scheduler cycle, so joystick changes continuously become chassis-speed requests.
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
             drive, () -> -driver.getX(), () -> -driver.getY(), () -> -driver.getTwist()));
 
-    elevator.setDefaultCommand(elevator.holdPosition());
-
-    mailbox.setDefaultCommand(mailbox.runPositionMotor(() -> debug.getLeftY()));
-
+    // Holding the POV north temporarily takes Drive's requirement and applies a slower scale.
     new Trigger(() -> driver.getPOV() == 0)
         .whileTrue(
             DriveCommands.joystickDrive(
@@ -142,39 +125,6 @@ public class RobotContainer {
             DriveCommands.joystickDriveAtRelativeAngle(
                 drive, () -> driver.getY(), () -> driver.getX(), Rotation2d.fromDegrees(180.0)));
 
-    /* Elevator Buttons */
-    new JoystickButton(operator, 8).onTrue(new Bottom(elevator));
-
-    new JoystickButton(operator, 14).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.Intake));
-
-    new JoystickButton(operator, 7).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.L1));
-
-    new JoystickButton(operator, 20).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.L2));
-
-    new JoystickButton(operator, 19).onTrue(elevator.goToSetpoint(() -> Elevator.Setpoint.L3));
-
-    /* Intake: lower and run only while held; raising completes after the up setpoint is reached. */
-    new JoystickButton(operator, 10).whileTrue(intake.lowerAndIntakeWhileHeld());
-    new JoystickButton(operator, 17).onTrue(intake.raiseToStore());
-
-    /* Mailbox buttons: rollers run while held; button 3 toggles the position motor target. */
-    new JoystickButton(operator, 11)
-        .whileTrue(Commands.runEnd((() -> mailbox.setRollerOne(1.0)), mailbox::stopRollerOne))
-        .whileTrue((Commands.runEnd(() -> mailbox.setRollerTwo(1.0), mailbox::stopRollerTwo)));
-
-    new JoystickButton(operator, 15)
-        .whileTrue(Commands.runEnd(() -> mailbox.setRollerOne(-1.0), mailbox::stopRollerOne));
-
-    new JoystickButton(operator, 18)
-        .whileTrue(
-            Commands.runEnd(() -> mailbox.setRollerTwo(-1.0), mailbox::stopRollerTwo)
-                .alongWith(
-                    Commands.run(
-                        () -> {
-                          intake.outtake();
-                        })));
-
-    // new JoystickButton(operator, 14).onTrue(new IntakeD)
   }
 
   /**
@@ -192,8 +142,7 @@ public class RobotContainer {
   public void printSubsystemHealth() {
     System.out.println("========== Subsystem Health Check ==========");
     boolean driveOk = drive.printHealth();
-    boolean intakeOk = intake.printHealth();
-    System.out.println("Overall robot health: " + (driveOk && intakeOk ? "GOOD" : "BAD"));
+    System.out.println("Overall robot health: " + (driveOk ? "GOOD" : "BAD"));
     System.out.println("============================================");
   }
 
@@ -202,7 +151,6 @@ public class RobotContainer {
         Commands.runOnce(
             () -> System.out.println("Keep the robot safely lifted: running subsystem checks.")),
         drive.motorResponseTest(),
-        intake.motorResponseTest(),
         Commands.runOnce(() -> System.out.println("Subsystem checks complete.")));
   }
 }

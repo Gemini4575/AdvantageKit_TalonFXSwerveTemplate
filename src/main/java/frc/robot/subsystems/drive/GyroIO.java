@@ -10,6 +10,11 @@ package frc.robot.subsystems.drive;
 import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
 
+/**
+ * Gyro data boundary. Yaw and its timestamped high-rate samples are inputs because odometry must
+ * align angular measurements with the corresponding module position samples. An empty IO is valid
+ * for simulation/replay configurations that intentionally have no live gyro device.
+ */
 public interface GyroIO {
   @AutoLog
   public static class GyroIOInputs {

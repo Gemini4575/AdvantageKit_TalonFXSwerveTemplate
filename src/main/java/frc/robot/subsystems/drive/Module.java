@@ -18,6 +18,13 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import org.littletonrobotics.junction.Logger;
 
+/**
+ * Shared control and measurement logic for one swerve corner.
+ *
+ * <p>This class owns no vendor hardware objects. It converts wheel rotations to linear distance,
+ * optimizes the requested steering direction (possibly reversing wheel speed), and delegates
+ * sensor reads and motor requests to {@link ModuleIO}.
+ */
 public class Module {
   private final ModuleIO io;
   private final ModuleIOInputsAutoLogged inputs = new ModuleIOInputsAutoLogged();
@@ -56,7 +63,8 @@ public class Module {
     io.updateInputs(inputs);
     Logger.processInputs("Drive/Module" + Integer.toString(index), inputs);
 
-    // Calculate positions for odometry
+    // Convert the paired high-rate wheel/steer samples into WPILib's distance-and-angle format.
+    // Drive later uses these samples instead of a single low-rate sensor read for pose integration.
     int sampleCount = inputs.odometryTimestamps.length; // All signals are sampled together
     odometryPositions = new SwerveModulePosition[sampleCount];
     for (int i = 0; i < sampleCount; i++) {
@@ -73,7 +81,8 @@ public class Module {
 
   /** Runs the module with the specified setpoint state. Mutates the state to optimize it. */
   public void runSetpoint(SwerveModuleState state) {
-    // Optimize velocity setpoint
+    // Swerve can reach the same wheel direction by turning up to 180 degrees and reversing drive.
+    // Optimization chooses the shorter turn; cosine scaling reduces drive speed while misaligned.
     state.optimize(getAngle());
     state.cosineScale(inputs.turnPosition);
 
